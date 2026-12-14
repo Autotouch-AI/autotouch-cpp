@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Run unit tests
+        run: ctest --test-dir build --output-on-failure -C Release
+
+      - name: Install package
+        run: cmake --install build --prefix "${{ runner.temp }}/autotouch-install"
+
+      - name: Verify find_package consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONSUMER_DIR="${{ runner.temp }}/autotouch-consumer"
+          mkdir -p "$CONSUMER_DIR"
+          cat <<'EOF' > "$CONSUMER_DIR/CMakeLists.txt"
+          cmake_minimum_required(VERSION 3.15)
+          project(autotouch_consumer LANGUAGES CXX)
+          find_package(autotouch CONFIG REQUIRED)
+          add_executable(consumer main.cpp)
+          target_link_libraries(consumer PRIVATE autotouch::autotouch)
+          EOF
+          cat <<'EOF' > "$CONSUMER_DIR/main.cpp"
+          #include <autotouch/client.hpp>
+          #include <cassert>
+          int main() {
+              autotouch::Client client("at_test", [](const autotouch::HttpRequest&) {
+                  return autotouch::HttpResponse{200, R"({"ok":true})", {}};
+              });
+              const auto res = client.auth_check();
+              assert(res.ok);
+              return 0;
+          }
+          EOF
+          cmake -S "$CONSUMER_DIR" -B "$CONSUMER_DIR/build" \
+            -DCMAKE_PREFIX_PATH="${{ runner.temp }}/autotouch-install" \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$CONSUMER_DIR/build" --config Release
+          if [ -x "$CONSUMER_DIR/build/Release/consumer.exe" ]; then
+            "$CONSUMER_DIR/build/Release/consumer.exe"
+          else
+            "$CONSUMER_DIR/build/consumer"
+          fi
