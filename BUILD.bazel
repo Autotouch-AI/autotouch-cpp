@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+exports_files(["LICENSE"])
+
+CXX17_COPTS = select({
+    "@rules_cc//cc/compiler:msvc-cl": ["/std:c++17", "/W4", "/WX"],
+    "@rules_cc//cc/compiler:clang-cl": ["/std:c++17", "/W4", "/WX"],
+    "//conditions:default": ["-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror"],
+})
+
+cc_library(
+    name = "autotouch-cpp",
+    hdrs = ["include/autotouch/client.hpp"],
+    strip_include_prefix = "/include",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "autotouch",
+    actual = ":autotouch-cpp",
+    visibility = ["//visibility:public"],
+)
+
+cc_test(
+    name = "autotouch_tests",
+    srcs = ["tests/test_client.cpp"],
+    copts = CXX17_COPTS,
+    deps = [":autotouch-cpp"],
+)

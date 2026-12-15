@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(autotouch VERSION 0.1.0 LANGUAGES CXX)
+project(autotouch VERSION 0.1.1 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)

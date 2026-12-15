@@ -16,6 +16,24 @@ Autotouch is the AI-first sales engagement platform for growing sales teams. AI 
 
 ## Installation
 
+### Bazel (Bzlmod)
+
+Add `autotouch-cpp` to your `MODULE.bazel`:
+
+```starlark
+bazel_dep(name = "autotouch-cpp", version = "0.1.1")
+```
+
+Then depend on `@autotouch-cpp` in your `BUILD.bazel`:
+
+```starlark
+cc_binary(
+    name = "my_app",
+    srcs = ["main.cpp"],
+    deps = ["@autotouch-cpp"],
+)
+```
+
 ### CMake (FetchContent or install)
 
 ```cmake

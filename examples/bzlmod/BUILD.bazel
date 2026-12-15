@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+CXX17_COPTS = select({
+    "@rules_cc//cc/compiler:msvc-cl": ["/std:c++17"],
+    "@rules_cc//cc/compiler:clang-cl": ["/std:c++17"],
+    "//conditions:default": ["-std=c++17"],
+})
+
+cc_test(
+    name = "consumer_test",
+    srcs = ["main.cpp"],
+    copts = CXX17_COPTS,
+    deps = ["@autotouch-cpp"],
+)

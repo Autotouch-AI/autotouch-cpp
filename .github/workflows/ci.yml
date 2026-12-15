@@ -61,3 +61,19 @@ jobs:
           else
             "$CONSUMER_DIR/build/consumer"
           fi
+
+  bazel-build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Bazel unit tests
+        run: bazel test //... --test_output=errors
+
+      - name: Run Bzlmod consumer test
+        working-directory: examples/bzlmod
+        run: bazel test //... --test_output=errors

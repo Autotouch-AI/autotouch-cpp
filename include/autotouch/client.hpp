@@ -23,7 +23,7 @@
 
 namespace autotouch {
 
-inline constexpr const char* kVersion = "0.1.0";
+inline constexpr const char* kVersion = "0.1.1";
 inline constexpr const char* kDefaultBaseUrl = "https://app.autotouch.ai/api";
 
 /// Outbound HTTP request passed to the configured Transport callback.

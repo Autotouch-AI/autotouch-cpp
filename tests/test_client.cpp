@@ -88,7 +88,7 @@ void test_auth_check() {
     EXPECT_EQ(captured.url, std::string("https://app.autotouch.ai/api/auth/check"));
     EXPECT_EQ(captured.headers["Authorization"], std::string("Bearer at_live_secret"));
     EXPECT_EQ(captured.headers["Accept"], std::string("application/json"));
-    EXPECT_EQ(captured.headers["User-Agent"], std::string("autotouch-cpp/0.1.0"));
+    EXPECT_EQ(captured.headers["User-Agent"], std::string("autotouch-cpp/") + autotouch::kVersion);
     EXPECT_TRUE(captured.headers.find("Content-Type") == captured.headers.end());
 
     EXPECT_TRUE(res.ok);
